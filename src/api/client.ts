@@ -14,7 +14,9 @@ import type {
   UserInfo,
 } from '../types/api';
 
-const API_BASE = 'https://api.redgifs.com';
+// Same-origin path, proxied to api.redgifs.com (vite.config.ts in dev, nginx when deployed).
+// The API's CORS preflight only allows localhost origins, so the browser can't call it directly once deployed.
+const API_BASE = '/api';
 let authToken: string | null = null;
 let tokenExpiry: number | null = null;
 
@@ -74,18 +76,7 @@ export async function login(): Promise<void> {
 
 // === GIF ENDPOINTS ===
 export async function getGif(id: string): Promise<GetGifResponse> {
-  // PATCH endpoint per live API testing
-  await ensureAuth();
-  const res = await fetch(`${API_BASE}/v2/gifs/${id}`, {
-    method: 'PATCH',
-    headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-    body: '{}',
-  });
-  if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`GET gif failed: ${res.status}: ${body}`);
-  }
-  return res.json() as Promise<GetGifResponse>;
+  return fetchJson<GetGifResponse>(`${API_BASE}/v2/gifs/${id}`);
 }
 
 export async function searchGifs(
@@ -164,9 +155,10 @@ export async function searchNiches(
   );
 }
 
+// The API rejects order=trending here (400 BadOrder), even though its error message lists it as valid
 export async function getNicheGifs(
   nicheId: string,
-  order: string = 'trending',
+  order: string = 'hot',
   count: number = 40,
   page: number = 1
 ): Promise<GifResponse> {

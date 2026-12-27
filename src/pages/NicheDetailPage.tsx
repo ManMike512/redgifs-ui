@@ -13,7 +13,7 @@ export default function NicheDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [sortBy, setSortBy] = useState("trending");
+  const [sortBy, setSortBy] = useState("hot");
 
   useEffect(() => {
     async function loadNiche() {
@@ -103,10 +103,9 @@ export default function NicheDetailPage() {
             className="px-4 py-2 bg-[#252525] border border-[#333333] rounded-lg text-white focus:outline-none focus:border-purple-500 appearance-none cursor-pointer"
             style={{ backgroundImage: "none" }}
           >
-            <option value="trending">Trending</option>
+            <option value="hot">Hot</option>
             <option value="latest">Latest</option>
             <option value="best">Best</option>
-            <option value="hot">Hot</option>
             <option value="oldest">Oldest</option>
           </select>
         </div>

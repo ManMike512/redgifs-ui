@@ -7,6 +7,13 @@ export default defineConfig({
   server: {
     port: 3000,
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'https://api.redgifs.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
   },
   define: {
     'process.env.VITE_API_BASE': JSON.stringify('https://api.redgifs.com'),
